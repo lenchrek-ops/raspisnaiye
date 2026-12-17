@@ -84,14 +84,14 @@ header{flex-wrap:wrap}
 .by{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:11px;color:var(--muted);opacity:.45;pointer-events:none;user-select:none}
 #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1c2038;color:#fff;animation:bye .35s ease 2.3s forwards}
 #splash{overflow:hidden}
-#splash svg{flex:none;animation:run 2.4s linear both}
-#splash .hare{animation:hop .6s infinite}
-#splash .body{transform-origin:80px 195px;animation:squash .6s infinite}
-#splash .shade{transform-origin:86px 200px;animation:shade .6s infinite}
-#splash .ear{transform-origin:112px 128px;animation:ear .6s ease-in-out infinite}
-#splash .e2{transform-origin:100px 130px;animation-delay:.05s}
-#splash .leg{animation:back .6s ease-in-out infinite;transform-origin:64px 170px}
-#splash .front{animation-name:front;transform-origin:112px 165px}
+#splash .bunny{flex:none;animation:run 2.4s linear both}
+.bunny .hare{animation:hop .6s infinite}
+.bunny .body{transform-origin:80px 195px;animation:squash .6s infinite}
+.bunny .shade{transform-origin:86px 200px;animation:shade .6s infinite}
+.bunny .ear{transform-origin:112px 128px;animation:ear .6s ease-in-out infinite}
+.bunny .e2{transform-origin:100px 130px;animation-delay:.05s}
+.bunny .leg{animation:back .6s ease-in-out infinite;transform-origin:64px 170px}
+.bunny .front{animation-name:front;transform-origin:112px 165px}
 @keyframes run{from{transform:translateX(calc(-50vw - 100px))}to{transform:translateX(calc(50vw + 100px))}}
 @keyframes hop{0%,15%,100%{transform:translateY(0)}55%{transform:translateY(-44px)}}
 @keyframes squash{0%,100%{transform:scale(1.08,.9)}30%{transform:scale(.95,1.06) rotate(-9deg)}55%{transform:none}80%{transform:rotate(9deg)}}
@@ -106,10 +106,17 @@ header{flex-wrap:wrap}
 #splash i:nth-child(3){animation-delay:.3s}
 @keyframes bubble{50%{transform:translateY(-8px) scale(1.25)}}
 @keyframes bye{to{opacity:0;visibility:hidden}}
+.egg{position:fixed;left:50%;margin-left:-90px;bottom:24px;z-index:50;pointer-events:none;animation:run 2.4s linear both;filter:drop-shadow(0 0 1.5px #1c2038) drop-shadow(0 0 1.5px #1c2038) drop-shadow(0 4px 8px rgba(28,32,56,.35))}
+#list.from-right{animation:fromRight .22s ease-out}
+#list.from-left{animation:fromLeft .22s ease-out}
+@keyframes fromRight{from{transform:translateX(40px);opacity:0}}
+@keyframes fromLeft{from{transform:translateX(-40px);opacity:0}}
+.love{padding:8px 0;cursor:pointer;touch-action:manipulation}
+#main{min-height:80vh}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg width="180" height="210" viewBox="0 0 180 210" overflow="visible">
+<div id="splash" aria-hidden="true"><svg class="bunny" width="180" height="210" viewBox="0 0 180 210" overflow="visible">
 <ellipse class="shade" cx="86" cy="200" rx="46" ry="6" fill="#000" opacity=".22"/>
 <g class="hare">
 <g fill="#fff"><ellipse cx="90" cy="35" rx="70" ry="26"/><circle cx="52" cy="24" r="19"/><circle cx="88" cy="17" r="19"/><circle cx="128" cy="25" r="21"/><path d="M96 56L112 76L118 53Z"/></g>
@@ -322,14 +329,53 @@ function pop(ctx) {
   osc.stop(t + 0.13);
 }
 let audio;
-document.addEventListener("click", e => {
-  if (!e.target.closest("button")) return;
+function playPop() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   audio = audio || new AC();
   if (audio.state === "suspended") audio.resume();
   pop(audio);
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("button")) playPop();
 }, true);
+
+// Свайп влево и вправо листает дни
+const mainEl = document.getElementById("main");
+let start = null;
+mainEl.addEventListener("touchstart", e => {
+  start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+mainEl.addEventListener("touchend", e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+  start = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const next = day + (dx < 0 ? 1 : -1);
+  if (next < 1 || next > 6) return;
+  day = next;
+  render();
+  const list = document.getElementById("list");
+  list.classList.remove("from-left", "from-right");
+  void list.offsetWidth;
+  list.classList.add(dx < 0 ? "from-right" : "from-left");
+  playPop();
+}, { passive: true });
+
+// Пасхалка: 5 быстрых тапов по fedaruk1love, и пробегает заяц
+let taps = 0, lastTap = 0;
+document.querySelector(".love").addEventListener("click", () => {
+  const t = Date.now();
+  taps = t - lastTap < 800 ? taps + 1 : 1;
+  lastTap = t;
+  if (taps < 5 || document.querySelector(".egg")) return;
+  taps = 0;
+  const bunny = document.querySelector("#splash .bunny").cloneNode(true);
+  bunny.classList.add("egg");
+  bunny.addEventListener("animationend", e => { if (e.target === bunny) bunny.remove(); });
+  document.body.appendChild(bunny);
+  [0, 600, 1200, 1800].forEach(ms => setTimeout(playPop, ms));
+});
 </script>
 <script>
 if ("serviceWorker" in navigator) {
