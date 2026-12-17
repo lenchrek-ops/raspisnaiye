@@ -14,16 +14,19 @@ self.addEventListener("activate", e => {
   );
 });
 
-// Сначала сеть (чтобы расписание обновлялось), без интернета берём сохранённую копию
+// Сначала сеть (чтобы расписание обновлялось). Если она не ответила за 2,5 с или её нет, берём сохранённую копию
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(r => {
-        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-        return r;
-      })
-      .catch(() => caches.match(e.request).then(m => m || caches.match("./index.html")))
-  );
+  const saved = () => caches.match(e.request).then(m => m || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
+  const net = fetch(e.request).then(r => {
+    if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
+    return r;
+  });
+  e.waitUntil(net.catch(() => {}));
+  e.respondWith(new Promise((resolve, reject) => {
+    const timer = setTimeout(() => saved().then(m => m && resolve(m)), 2500);
+    net.then(r => { clearTimeout(timer); resolve(r); })
+       .catch(err => { clearTimeout(timer); saved().then(m => m ? resolve(m) : reject(err)); });
+  }));
 });
