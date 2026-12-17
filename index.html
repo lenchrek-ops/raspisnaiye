@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Расписание группы</title>
+<meta name="claude:search" content="Мобильное расписание занятий для студентов университета. Выбираете день недели и видите пары со временем, аудиторией и преподавателем; текущая пара подсвечена. Есть переключатель чётной и нечётной недели. Похоже на приложение с расписанием вуза.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b3a8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Расписание">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACZElEQVR42u3dwU0CQRiGYZlsN1ABNmA/Hjx58mSi/dCAHVCOBwsQN6smO9/M/zxnE9jh5R8WYTkcz293cEuzBIgDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA7EgTgQB4gDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA7EgTiY3rLnjV2fnzb93cNn0UfjsunhOL28ThjH1iYuS9E4wlZgCVqUsk18nxwZC7JElCGLm5X0XpnWOQtlrCfS9eVX61nGZVFGch9OZfWRFofdZIQ+mjL0YVshPw5jY5zhYXIgDtLjsKcMtbOYHIgDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA5Gt/uH9spee8PkQByIA3GAOBAH4kAciANxIA7EgTgQB4gDcfBP6VfoOt2/z/0AXD8exSGLtcPMTKQpw/F6zcEUcVQbG7FHbXIgDsTB5HEkn/qXOmqTg9HiqDY8Mo93CV8vb5+LwwixrSAOxIE4EAeIA3EgDsSBOEjiqwm/U+rtfF9N+Mu9KpKIryZMePe85qBkHEM8LysMD5MDcSAOJo9jiBPFCmezJgejxRH+vCzyJpivJshiwDgKPhi2FcSBOBAH4gBxEBdHzcsEjruGJgfiID8OO8tAq2dy8KPD8fy2/61u/4+Ja4J1XIo+cWxZlFIbUOZqdNtW1o/WT2okrEaLXRG6r1ILPHI/qRGyFK3yM8PMWLfkrIIPfaU9YbqdrZDPm2CIA3EgDsSBOBAH4kAciANxgDgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHOziC9nGiE1y+rQtAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACZElEQVR42u3dwU0CQRiGYZlsN1ABNmA/Hjx58mSi/dCAHVCOBwsQN6smO9/M/zxnE9jh5R8WYTkcz293cEuzBIgDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA7EgTgQB4gDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA7EgTiY3rLnjV2fnzb93cNn0UfjsunhOL28ThjH1iYuS9E4wlZgCVqUsk18nxwZC7JElCGLm5X0XpnWOQtlrCfS9eVX61nGZVFGch9OZfWRFofdZIQ+mjL0YVshPw5jY5zhYXIgDtLjsKcMtbOYHIgDcSAOxIE4EAfiQByIA3GAOBAH4kAciANxIA5Gt/uH9spee8PkQByIA3GAOBAH4kAciANxIA7EgTgQB4gDcfBP6VfoOt2/z/0AXD8exSGLtcPMTKQpw/F6zcEUcVQbG7FHbXIgDsTB5HEkn/qXOmqTg9HiqDY8Mo93CV8vb5+LwwixrSAOxIE4EAeIA3EgDsSBOEjiqwm/U+rtfF9N+Mu9KpKIryZMePe85qBkHEM8LysMD5MDcSAOJo9jiBPFCmezJgejxRH+vCzyJpivJshiwDgKPhi2FcSBOBAH4gBxEBdHzcsEjruGJgfiID8OO8tAq2dy8KPD8fy2/61u/4+Ja4J1XIo+cWxZlFIbUOZqdNtW1o/WT2okrEaLXRG6r1ILPHI/qRGyFK3yM8PMWLfkrIIPfaU9YbqdrZDPm2CIA3EgDsSBOBAH4kAciANxgDgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDgQB+JAHOziC9nGiE1y+rQtAAAAAElFTkSuQmCC">
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogItCg0LDRgdC/0LjRgdCw0L3QuNC1INCz0YDRg9C/0L/RiyIsICJzaG9ydF9uYW1lIjogItCg0LDRgdC/0LjRgdCw0L3QuNC1IiwgInN0YXJ0X3VybCI6ICIuIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmM2Y1ZmIiLCAidGhlbWVfY29sb3IiOiAiIzJiM2E4YyIsICJsYW5nIjogInJ1IiwgImljb25zIjogW3sic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBZ0FBQUFJQUNBSUFBQUI3R2tPdEFBQUh3VWxFUVZSNDJ1M2R6VTNyUUJTQVVRZE5OM0VGU1FQcHh3dFdyRmdoSmYya0FYZmdjckxJQWdrSktRakZQL0VkMzNOS0dNK2R6Mk1lajkzK2NHNEF5T2ZORWdBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBZ0FBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBZ0FBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFEd1M3RUV6eG8rM2kwQ0JOUitmbGtFQWRpbzA4MGFVSTJyczBVQW1QSEVOMUhZdlFoQWxza3hNMnptQm1CWEN3RE9mYkwzd0Q0WEFCNGMvZWFCaENXdzdRWEEwVzhsU0ZvQ0l5QUFqbjZRQWVNZ0FJNStTSndCY3lFQUd6LzliWEg0S3dOZWoxN0xmd1hoOUlkSURmakpBRzRBMnpuNnZkZUFxNEFBZVBFSC9tK0EyVm1lVDBCT2Z3aC9GVUFBblA2Z0FRaUEweDgwQUFGdytvTUdJQUJPZjlBQUJNRHBEeHFBQUFBZ0FGNy93U1VBQVhENmd3WUlBRTUvMEFBQkFFQUE4UG9QTGdFQ0FJQUE0UFVmWEFJRUFBQUI4UG9QdUFRSUFBQUM0UFVmY0FrUUFBQUVBQUFCcUp6dlB4Q0VyMEFDQUlBQUFDQUFDL0g5QjBMeEZVZ0FBQkFBQUFRQUFBRUFRQUFtOEJOZ0NPaGFocjZ6REFJQWdBQUFJQUFBQ0FBQUFnQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBZ0FBQUlBQUFDQUlBQUFDQUFBQWdBQUFJQWdBQUFJQUFBQ0FBQUFnQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0NBQUFBZ0FBQUlBQUFDQUlBQUFDQUFBQWdBQUNNVlN6REc2V1lOQURjQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBRUFBQUJBQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBRUFBQUJBQkFBQ3dCZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FFQnN4UkxVcmoxZUxBSnJHZnJPSWdnQXpuMVM3ME1scUpGUFFFNS9zQ2ZkQURCbU1IbHp1Z3E0QWVEMHh5NUZBREJYMktzSUFDWUtPeFlCQUVBQThES0ZmWXNBWUlxd2V4RUFBQVFBQUFGd2d3WjdHQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFCSUNwL1d3TjdHQUVBUUFBQUVBQTNhTEI3RVFCVEJQWXRBZ0NBQUhpWkFqc1dBVEJSWUs4aUFPWUs3RkthcGxpQ0dxZkxIOW5BMFk4YmdFa0RleEkzZ0t6ejVqYUFjeDhCTUlFQVQvQUpDRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFFQUFBQkFBQUFRQUFBRUFRQUFBRUFBQUJBQUFBUUJBQUFBUUFBQUVBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUJpS1phZ2R1M3hZaEVDR3ZyT0lpQUFPUGRUUHlBbFFBQnc5S2QrWGpKQVFINEc0UFRIZzBNQWNJamc4U0VBT0Q3d0VCRUFIQng0bEFnQWpndzhVQVFBQUFIQTJ5SWVLd0lBZ0FBQUlBQ001ME9CaHdzQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFCVjhsZEVQRndRQUFBRUFBQUJ5TUNIQW84VkJBQUFBZkMyaUFjS0F1REl3S01FQVhCdzRDR0NBRGcrOFBoQUFCd2llSER3VUxFRWxSNGwvcHlJb3g4RUlQdXhvZ1RPZlJBQUJ3M0FFL3dNQUVBQUFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVJd0YvZ0FyTXBBQUFJQUFBQ0FJQUFBQ0FBMitKblRXQXFCUUFBQVFCQUFOdzNBZk1vQUFBSUFBQUM0TllKbUVRQkFFQUF2SG9BWmxBQUFCQUFMeUNBNlJNQUFBVEFhd2lZTzRzdzBXNS9PRnVGV1F4OVp3eXc3VzM3aWhSTDRQVUhwdS9EdFVyQUZENEJWWGtpTy8yeC81bk9KNkRLYnNTMlBrYkFJcnNCZU1tQ2RMdlVDQWhBMHQxdjYyTUtFSUNNdTk5RVlRcE1nUUI0QXdJemhRQ2syYSsyUGtiQWVncEF4Z0d3OVRFQ1ZsSUEzRnZCQkNFQWRqQWtHQnl6c3pTL0NQWTZJMzVCeGdCZzUrTUc0Q29BSmdVQnNMTmh1d05pUmdUQUZnZXZSeXpPZndlOTVsNzNQK2lDbzE4QVpBQWMvUWlBRElDakh3SElPUTlLZ0hPZjEvQjdBSEY5bDhEQVlCc2pBQURNeVQ4REJSQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFCQUFBQVFBQUFFQVFBQUFFQUFBQkFBQUFRQkFBQUFRQUFBRUFBQUJBRUFBQUJBQUFBUUFBQUVBUUFBQUVBQUFCQUFBQVFCQUFBQVFBQUFFQUFBQkFCQUFTd0FnQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0FnQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBZ0FBQUlBQUFDQUFBQWdDQUFBQWdBQUFJQUFBQ0FJQUFBQ0FBQUFnQUFBSUFnQUFBSUFBQUNBQUFBZ0FnQUFBSUFBQUNBSUFBQUNBQUFBZ0FBQUlBUUlYdXBDRml5Rlh5dmJBQUFBQUFTVVZPUks1Q1lJST0iLCAic2l6ZXMiOiAiNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogImFueSJ9XX0=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5fb; --surface:#fff; --ink:#161a33; --muted:#6a7090; --line:#e1e5f2;
+  --accent:#2b3a8c; --accent-ink:#fff; --now:#ffb703; --now-bg:#fff6dc;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1224; --surface:#181c36; --ink:#eef0fb; --muted:#9aa1c8; --line:#272c4d;
+    --accent:#8fa0ff; --accent-ink:#0f1224; --now:#ffb703; --now-bg:#2c2713;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1224; --surface:#181c36; --ink:#eef0fb; --muted:#9aa1c8; --line:#272c4d;
+  --accent:#8fa0ff; --accent-ink:#0f1224; --now:#ffb703; --now-bg:#2c2713;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.4}
+.app{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+h1{font-size:24px;line-height:1.15;margin:0;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.weeks{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.weeks button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;cursor:pointer}
+.weeks button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:500}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:18px}
+.day{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day small{font-size:12px;color:var(--muted)}
+.day b{font-size:17px;font-weight:500}
+.day[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.day[aria-selected="true"] small{color:inherit;opacity:.8}
+.day.today b::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--now);margin:2px auto 0}
+button:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+h2{font-size:18px;margin:0 0 10px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}
+.lesson{display:grid;grid-template-columns:58px 1fr;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-left:4px solid var(--accent)}
+.lesson.now{background:var(--now-bg);border-color:var(--now);border-left-color:var(--now)}
+.time{font-size:15px;font-weight:700;line-height:1.25}
+.time span{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.name{font-weight:500;font-size:16px}
+.meta{color:var(--muted);font-size:14px;margin-top:3px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--muted);vertical-align:1px}
+.badge{display:inline-block;background:var(--now);color:#2a2000;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-bottom:4px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <h1 id="title">Расписание</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="weeks" role="group" aria-label="Неделя">
+      <button data-w="1" aria-pressed="false">1 нед.</button>
+      <button data-w="2" aria-pressed="false">2 нед.</button>
+    </div>
+  </header>
+  <div class="days" id="days" role="tablist"></div>
+  <h2 id="dayTitle"></h2>
+  <div class="list" id="list"></div>
+</main>
+
+<script>
+/* ====== НАСТРОЙКИ: меняйте здесь ====== */
+const GROUP = "Гр.10903125";
+const SEMESTER_START = "2026-08-31"; // понедельник одной из «1 недель»; недели чередуются 1, 2, 1, 2…
+const BELLS = {
+  1:["08:30","10:05"], 2:["10:15","11:50"], 3:["12:30","14:05"],
+  4:["14:15","15:50"], 5:["16:00","17:35"]
+};
+/* d: 1=Пн … 6=Сб; a, b — начало и конец пары; wk: 0 — каждую неделю, 1 — 1 неделя, 2 — 2 неделя */
+const LESSONS = [
+  {d:5,a:"08:00",b:"09:35",s:"Политология",k:"лекция",r:"ауд. 466, корпус 1",t:"доц. Панченко А. В.",wk:1},
+  {d:5,a:"09:55",b:"11:30",s:"Политология",k:"практика",r:"ауд. 424, корпус 1",t:"доц. Панченко А. В.",wk:1},
+  {d:6,a:"08:00",b:"09:35",s:"Философия",k:"практика",r:"ауд. 363, корпус 1",t:"доц. Мушинский Н. И.",wk:1},
+  {d:6,a:"08:00",b:"09:35",s:"Теоретическая механика",k:"практика",r:"ауд. 19, корпус 1",t:"пр. Тульев В. В.",wk:2},
+  {d:6,a:"09:55",b:"11:30",s:"Механика материалов",k:"практика",r:"ауд. 19, корпус 1",t:"ст. пр. Хвасько В. М.",wk:0},
+  {d:6,a:"11:40",b:"13:15",s:"Механика материалов",k:"лекция",r:"ауд. 446, корпус 1",t:"ст. пр. Хвасько В. М.",wk:0},
+  {d:4,a:"08:00",b:"09:35",s:"Философия",k:"лекция",r:"ауд. 402, корпус 1",t:"доц. Мушинский Н. И.",wk:0},
+  {d:4,a:"09:55",b:"11:30",s:"Психология",k:"лекция",r:"ауд. 601, корпус 20",t:"доц. Шершнёва Т. В.",wk:0},
+  {d:4,a:"11:40",b:"13:15",s:"Физическая культура",k:"",r:"",t:"ст. пр. Анципорович И. П., ст. пр. Миклашевич Е. Ю.",wk:0},
+  {d:4,a:"13:55",b:"15:30",s:"Психология",k:"лаб., ½ группы",r:"ауд. 212, корпус 20",t:"ст. пр. Лямин Д. П.",wk:0},
+  {d:3,a:"08:00",b:"17:15",s:"Производственное обучение",k:"6 часов",r:"ул. Ваупшасова 23/2",t:"ст. пр. Игнаткович И. В.",wk:0},
+  {d:2,a:"08:00",b:"09:35",s:"Математика",k:"практика",r:"ауд. 202, корпус 17",t:"доц. Гундина М. А.",wk:0},
+  {d:2,a:"09:55",b:"11:30",s:"Теоретическая механика",k:"лекция",r:"ауд. 446, корпус 1",t:"ст. пр. Доронина А. В.",wk:0},
+  {d:2,a:"11:40",b:"13:15",s:"Социология",k:"лекция",r:"ауд. 402, корпус 1",t:"ст. пр. Комиссарова Е. А.",wk:1},
+  {d:2,a:"11:40",b:"13:15",s:"Механика материалов",k:"лекция",r:"ауд. 437, корпус 1",t:"ст. пр. Хвасько В. М.",wk:2},
+  {d:1,a:"08:00",b:"09:35",s:"Педагогика",k:"лекция",r:"ауд. 466, корпус 1",t:"доц. Евсеева О. П.",wk:0},
+  {d:1,a:"09:55",b:"11:30",s:"Математика",k:"лекция",r:"ауд. 466, корпус 1",t:"доц. Гундина М. А.",wk:0},
+  {d:1,a:"11:40",b:"13:15",s:"Физическая культура",k:"",r:"",t:"ст. пр. Анципорович И. П., ст. пр. Миклашевич Е. Ю.",wk:0},
+  {d:1,a:"13:55",b:"15:30",s:"Педагогика",k:"практика",r:"ауд. 308, корпус 20",t:"пр. Саврас А. Р.",wk:1},
+  {d:5,a:"08:00",b:"09:35",s:"Коррупция и её общественная опасность",k:"лекция",r:"ауд. 466, корпус 1",t:"доц. Панченко А. В.",wk:2},
+  {d:5,a:"09:55",b:"11:30",s:"Социология",k:"практика",r:"ауд. 438, корпус 1",t:"ст. пр. Комиссарова Е. А.",wk:2},
+];
+/* ====================================== */
+
+const DAYS = ["","Пн","Вт","Ср","Чт","Пт","Сб"];
+const DAYS_FULL = ["","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const TZ = "Europe/Minsk"; // часовой пояс, по которому считаются дата, время и неделя
+function nowInTZ(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return new Date(+p.year, +p.month-1, +p.day, +p.hour, +p.minute);
+}
+const now = nowInTZ();
+const ref = new Date(now); if (now.getDay() === 0) ref.setDate(now.getDate() + 1); // в воскресенье показываем следующую неделю
+const mins = s => { const [h,m] = s.split(":").map(Number); return h*60+m; };
+
+function autoWeek(){
+  const start = new Date(SEMESTER_START+"T00:00:00");
+  const days = Math.round((new Date(ref.getFullYear(), ref.getMonth(), ref.getDate()) - start)/864e5);
+  const n = Math.floor(days/7) + 1;
+  return n % 2 === 1 ? 1 : 2;
+}
+let week = autoWeek();
+const CUR = week;
+let jsDay = now.getDay();            // 0 = вс
+let day = jsDay === 0 ? 1 : jsDay;   // в воскресенье показываем понедельник
+const todayIdx = jsDay === 0 ? 0 : jsDay;
+
+// даты текущей недели (Пн–Сб) для подписи на кнопках
+const monday = new Date(ref); monday.setDate(ref.getDate() - ((ref.getDay()+6)%7));
+const dateOf = i => { const d = new Date(monday); d.setDate(monday.getDate()+i-1); return d.getDate(); };
+
+document.getElementById("title").textContent = GROUP;
+
+function render(){
+  document.getElementById("sub").textContent = week===CUR ? (now.getDay()===0 ? "Следующая неделя: "+week+" неделя" : "Сейчас "+week+" неделя") : week+" неделя (не текущая)";
+  document.querySelectorAll(".weeks button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.w===week)));
+
+  const daysEl = document.getElementById("days");
+  daysEl.innerHTML = "";
+  for(let i=1;i<=6;i++){
+    const b = document.createElement("button");
+    b.className = "day"+(i===todayIdx?" today":"");
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", String(i===day));
+    b.innerHTML = `<small>${DAYS[i]}</small><b>${dateOf(i)}</b>`;
+    b.onclick = ()=>{ day=i; render(); };
+    daysEl.appendChild(b);
+  }
+
+  document.getElementById("dayTitle").textContent = DAYS_FULL[day];
+  const list = document.getElementById("list");
+  const items = LESSONS.filter(l=>l.d===day && (l.wk===0||l.wk===week)).sort((x,y)=>mins(x.a)-mins(y.a));
+  if(!items.length){
+    list.innerHTML = '<div class="empty">В этот день пар нет. Можно отдохнуть.</div>';
+    return;
+  }
+  const cur = now.getHours()*60+now.getMinutes();
+  list.innerHTML = items.map(l=>{
+    const [a,b] = [l.a,l.b];
+    const isNow = day===todayIdx && cur>=mins(a) && cur<=mins(b);
+    return `<div class="lesson${isNow?" now":""}">
+      <div class="time">${a}<span>${b}</span></div>
+      <div>
+        ${isNow?'<div class="badge">Идёт сейчас</div>':""}
+        <div class="name">${l.s}${l.k?`<span class="tag">${l.k}</span>`:""}</div>
+        <div class="meta">${[l.r,l.t].filter(Boolean).join(" · ")}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+document.querySelectorAll(".weeks button").forEach(b=>b.onclick=()=>{ week=+b.dataset.w; render(); });
+render();
+</script>
+</body>
+</html>
