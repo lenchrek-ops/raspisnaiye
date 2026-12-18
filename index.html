@@ -241,6 +241,23 @@ h2{margin:0;font-family:'Unbounded','Onest',sans-serif;font-size:17px;font-weigh
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   #splash{display:none}
 }
+/* ----- заметки от бота ----- */
+.alerts{margin:-6px 0 16px;display:flex;flex-direction:column;gap:7px}
+.al-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+.al{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:16px;padding:10px 14px;background:var(--card);border:1px solid var(--line);font-size:14px;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.al:active{transform:scale(.97)}
+.al .ai{font-size:18px}.al .aw{font-weight:700;white-space:nowrap}.al .at{color:var(--muted);min-width:0}
+.al.net{border-color:hsl(0 85% 60%/.45);background:hsl(0 90% 60%/.09)}
+.al.kr{border-color:hsl(32 95% 55%/.55);background:hsl(32 100% 55%/.10)}
+.al.test{border-color:hsl(150 70% 45%/.5);background:hsl(150 70% 45%/.09)}
+.flag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:3px 10px;margin-bottom:6px}
+.flag.net{background:hsl(0 90% 60%/.16);color:hsl(0 70% 42%)}.flag.kr{background:hsl(32 100% 55%/.2);color:hsl(28 80% 36%)}.flag.test{background:hsl(150 70% 45%/.18);color:hsl(150 70% 28%)}
+[data-theme="dark"] .flag.net{color:hsl(0 95% 80%)}[data-theme="dark"] .flag.kr{color:hsl(36 100% 75%)}[data-theme="dark"] .flag.test{color:hsl(150 80% 75%)}
+.lesson.off .name,.lesson.off .time{text-decoration:line-through;text-decoration-thickness:2px;opacity:.55}
+.lesson.off{opacity:.8}
+.note{display:flex;gap:8px;align-items:center;border-radius:16px;padding:10px 14px;background:var(--card);border:1px solid var(--line);font-size:14px;margin-bottom:11px}
+.note.kr{background:hsl(32 100% 55%/.10);border-color:hsl(32 95% 55%/.5)}.note.test{background:hsl(150 70% 45%/.09);border-color:hsl(150 70% 45%/.5)}
+.upd{text-align:center;font-size:11px;color:var(--muted);opacity:.6;margin-top:-2px}
 </style>
 </head>
 <body>
@@ -283,6 +300,8 @@ h2{margin:0;font-family:'Unbounded','Onest',sans-serif;font-size:17px;font-weigh
 
   <div class="hero-wrap reveal" style="--d:1"><section class="hero" id="hero" aria-live="polite"></section></div>
 
+  <div class="alerts reveal" id="alerts" hidden style="--d:2"></div>
+
   <div class="days glass reveal" id="days" role="tablist" style="--d:2"></div>
 
   <div class="dayrow reveal" style="--d:3">
@@ -296,6 +315,7 @@ h2{margin:0;font-family:'Unbounded','Onest',sans-serif;font-size:17px;font-weigh
 
   <div class="list" id="list"></div>
   <div class="love">fedaruk1love</div>
+  <div class="upd" id="upd"></div>
 </main>
 
 <section class="app view" id="session" hidden>
@@ -316,13 +336,13 @@ h2{margin:0;font-family:'Unbounded','Onest',sans-serif;font-size:17px;font-weigh
 <script>
 /* ====== НАСТРОЙКИ: меняйте здесь ====== */
 const GROUP = "Гр.10903125";
-const SEMESTER_START = "2026-08-31"; // понедельник одной из «1 недель»; недели чередуются 1, 2, 1, 2…
+let SEMESTER_START = "2026-08-31"; // понедельник одной из «1 недель»; недели чередуются 1, 2, 1, 2…
 const BELLS = {
   1:["08:30","10:05"], 2:["10:15","11:50"], 3:["12:30","14:05"],
   4:["14:15","15:50"], 5:["16:00","17:35"]
 };
 /* d: 1=Пн … 6=Сб; a, b — начало и конец пары; wk: 0 — каждую неделю, 1 — 1 неделя, 2 — 2 неделя */
-const LESSONS = [
+let LESSONS = [
   {d:5,a:"08:00",b:"09:35",s:"Политология",k:"лекция",r:"ауд. 466, корпус 1",t:"доц. Панченко А. В.",wk:1},
   {d:5,a:"09:55",b:"11:30",s:"Политология",k:"практика",r:"ауд. 424, корпус 1",t:"доц. Панченко А. В.",wk:1},
   {d:6,a:"08:00",b:"09:35",s:"Философия",k:"практика",r:"ауд. 363, корпус 1",t:"доц. Мушинский Н. И.",wk:1},
@@ -346,12 +366,13 @@ const LESSONS = [
   {d:5,a:"09:55",b:"11:30",s:"Социология",k:"практика",r:"ауд. 438, корпус 1",t:"ст. пр. Комиссарова Е. А.",wk:2},
 ];
 /* Экзамены: date — дата экзамена, time — начало ("" если не указано), c — консультация */
-const EXAMS = [
+let EXAMS = [
   {s:"Психология",date:"2027-01-09",time:"08:30",r:"ауд. 401, корпус 20",t:"доц. Шершнёва Т. В.",c:{date:"2027-01-08",time:"14:15",r:"ауд. 401, корпус 20"}},
   {s:"Математика",date:"2027-01-13",time:"",r:"ауд. 201, корпус 17",t:"доц. Гундина М. А.",c:{date:"2027-01-11",time:"15:40",r:"ауд. 201, корпус 17"}},
   {s:"Механика материалов",date:"2027-01-18",time:"",r:"ауд. 19, корпус 1",t:"ст. пр. Хвасько В. М.",c:{date:"2027-01-16",time:"13:55",r:"ауд. 19, корпус 1"}},
   {s:"Философия",date:"2027-01-22",time:"",r:"ауд. 449, корпус 1",t:"доц. Мушинский Н. И.",c:{date:"2027-01-21",time:"13:55",r:"ауд. 449, корпус 1"}},
 ];
+let CREDITS = [], NOTES = [];   // приходят из data.json (его ведёт бот из Telegram)
 /* ====================================== */
 const DAYS = ["","Пн","Вт","Ср","Чт","Пт","Сб"];
 const DAYS_FULL = ["","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
@@ -388,17 +409,28 @@ function weekOfDate(d){
   return (Math.floor(days/7) + 1) % 2 === 1 ? 1 : 2;
 }
 function getRef(){ const r = new Date(now); if (now.getDay() === 0) r.setDate(now.getDate()+1); return r; } // в воскресенье показываем следующую неделю
-function dateOf(i){
-  const r = getRef(), m = new Date(r);
-  m.setDate(r.getDate() - ((r.getDay()+6)%7) + i - 1);
-  return m.getDate();
+function fullDate(i, w){
+  const r = getRef(), m = new Date(r.getFullYear(), r.getMonth(), r.getDate());
+  m.setDate(r.getDate() - ((r.getDay()+6)%7) + i - 1 + ((w ?? week) === CUR ? 0 : 7));
+  return m;
 }
+const dateOf = i => fullDate(i).getDate();
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+
+/* ---------- Заметки от бота: отмены пар, КР, тесты ---------- */
+const NOTE_ICON = {net:"🚫", kr:"📝", test:"✅"};
+const NOTE_NAME = {net:"Пары не будет", kr:"Контрольная", test:"Тест"};
+const notesOn = dt => NOTES.filter(n => n.date === iso(dt));
+const hits = (n, l) => !n.subject || n.subject === l.s;
+const isOff = (l, dt) => notesOn(dt).some(n => n.type==="net" && hits(n,l));
+const noteOf = (l, dt) => notesOn(dt).find(n => n.type!=="net" && n.subject && n.subject===l.s);
 const todayIdx = () => now.getDay();           // 0 = вс
 let CUR = weekOfDate(getRef());
 let week = CUR;
 let day = now.getDay() === 0 ? 1 : now.getDay();
 
 const lessonsFor = (d,w) => LESSONS.filter(l=>l.d===d && (l.wk===0||l.wk===w)).sort((x,y)=>mins(x.a)-mins(y.a));
+const lessonsOn = dt => lessonsFor(dt.getDay(), weekOfDate(dt)).filter(l => !isOff(l, dt));
 function typeHue(l){
   const k = (l.k||"").toLowerCase();
   if (k.includes("лекц")) return 255;
@@ -421,7 +453,7 @@ function findNext(){
     const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate()+o);
     const wd = dt.getDay(); if (!wd) continue;
     const w = weekOfDate(dt);
-    const items = lessonsFor(wd,w).filter(l => o>0 || mins(l.a) > cur);
+    const items = lessonsOn(dt).filter(l => o>0 || mins(l.a) > cur);
     if (items.length) return {l:items[0], o, d:wd, w};
   }
   return null;
@@ -429,7 +461,7 @@ function findNext(){
 function renderHero(){
   const el = $("hero"), cur = curMin(), wd = now.getDay();
   let curL = null, curW = weekOfDate(now);
-  if (wd) curL = lessonsFor(wd,curW).find(l => cur >= mins(l.a) && cur < mins(l.b));
+  if (wd) curL = lessonsOn(midnight(now)).find(l => cur >= mins(l.a) && cur < mins(l.b));
   if (curL){
     const a = mins(curL.a), b = mins(curL.b), pct = Math.max(2, Math.min(100, (cur-a)/(b-a)*100));
     heroTarget = {d:wd, w:curW};
@@ -469,7 +501,7 @@ function renderDays(){
     b.setAttribute("aria-selected", String(i===day));
     b.classList.toggle("today", i===todayIdx());
     b.querySelector("b").textContent = dateOf(i);
-    const n = Math.min(5, lessonsFor(i,week).length);
+    const dt = fullDate(i), n = Math.min(5, lessonsOn(dt).length);
     const dots = b.querySelector(".dots"), had = dots.children.length;
     if (had !== n) dots.innerHTML = "<i></i>".repeat(n);
   });
@@ -499,28 +531,55 @@ function renderList(dir){
   const list = $("list");
   $("dayTitle").textContent = DAYS_FULL[day];
   list.className = "list" + (dir ? " go-"+dir : "");
-  const items = lessonsFor(day, week);
+  const dt = fullDate(day), items = lessonsFor(day, week), notes = notesOn(dt);
+  const orphan = notes.filter(n => n.type!=="net" && !items.some(l => hits(n,l)))
+    .map(n => `<div class="note ${n.type}"><span>${NOTE_ICON[n.type]}</span><b>${NOTE_NAME[n.type]}</b>${n.subject?" · "+n.subject:""}</div>`).join("");
   if (!items.length){
-    list.innerHTML = '<div class="empty"><span class="emo">🌴</span>В этот день пар нет.<br>Можно отдохнуть.</div>';
+    const wholeOff = notes.some(n => n.type==="net" && !n.subject);
+    list.innerHTML = orphan + (wholeOff
+      ? '<div class="empty"><span class="emo">🚫</span>Пар в этот день не будет.<br>Староста отметил выходной.</div>'
+      : '<div class="empty"><span class="emo">🌴</span>В этот день пар нет.<br>Можно отдохнуть.</div>');
     return;
   }
   const cur = curMin();
   const isToday = day === todayIdx() && week === weekOfDate(now);
   list.innerHTML = items.map((l,n) => {
     const a = mins(l.a), b = mins(l.b);
-    const isNow = isToday && cur >= a && cur < b;
+    const off = isOff(l, dt), tn = noteOf(l, dt);
+    const isNow = !off && isToday && cur >= a && cur < b;
     const past = isToday && cur >= b;
     const pct = Math.max(2, Math.min(100, (cur-a)/(b-a)*100));
-    return `<div class="lesson glass${isNow?" now":""}${past?" past":""}" style="--ch:${typeHue(l)};--n:${n}">
+    return `<div class="lesson glass${isNow?" now":""}${past?" past":""}${off?" off":""}" style="--ch:${off?0:typeHue(l)};--n:${n}">
       <div class="time"><b>${l.a}</b><span>${l.b}</span></div>
       <div>
         ${isNow?'<div class="badge"><span class="pdot"></span>Идёт сейчас</div>':""}
+        ${off?'<div class="tagrow"><span class="flag net">🚫 Пары не будет</span></div>':""}
+        ${tn?`<div class="tagrow"><span class="flag ${tn.type}">${NOTE_ICON[tn.type]} ${NOTE_NAME[tn.type]}</span></div>`:""}
         <div class="name">${l.s}${l.k?`<span class="chip">${l.k}</span>`:""}</div>
         <div class="meta">${[l.r,l.t].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
         ${isNow?`<div class="pbar"><i style="width:${pct}%"></i></div><div class="pleft">ещё ${fmtDur(b-cur)}</div>`:""}
       </div>
     </div>`;
   }).join("");
+  list.innerHTML = orphan + list.innerHTML;
+}
+
+/* ---------- Блок «Скоро»: отмены и КР на ближайшие 2 недели ---------- */
+function renderAlerts(){
+  const el = $("alerts"), t0 = midnight(now);
+  const rows = NOTES.map(n => ({n, dt:new Date(n.date+"T00:00:00")}))
+    .filter(x => x.dt >= t0 && x.dt <= new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()+14))
+    .sort((a,b) => a.dt-b.dt || a.n.id-b.n.id);
+  if (!rows.length){ el.hidden = true; el.innerHTML = ""; return; }
+  const when = dt => { const k = Math.round((dt-t0)/864e5);
+    return k===0 ? "Сегодня" : k===1 ? "Завтра" : DAYS[dt.getDay()||7]+", "+dt.getDate()+"."+String(dt.getMonth()+1).padStart(2,"0"); };
+  el.hidden = false;
+  el.innerHTML = '<div class="al-h">Скоро</div>' + rows.slice(0,6).map(({n,dt}) =>
+    `<button class="al ${n.type}" data-d="${n.date}"><span class="ai">${NOTE_ICON[n.type]}</span><span class="aw">${when(dt)}</span><span class="at">${NOTE_NAME[n.type]}${n.subject?" · "+n.subject:" · весь день"}</span></button>`).join("");
+  el.querySelectorAll(".al").forEach(b => b.onclick = () => {
+    const dt = new Date(b.dataset.d+"T00:00:00"), wd = dt.getDay();
+    if (wd) goTo(wd, weekOfDate(dt));
+  });
 }
 
 /* ---------- Сессия ---------- */
@@ -530,6 +589,7 @@ function examInfo(){
   const next = EXAMS.find(e => parse(e.date) >= today);
   return {today, parse, next};
 }
+const SHRUG = $("credits").innerHTML;
 function renderSessBadge(){
   const {today, parse, next} = examInfo(), el = $("sessBadge");
   if (!next){ el.hidden = true; return; }
@@ -537,9 +597,14 @@ function renderSessBadge(){
   el.textContent = Math.round((parse(next.date)-today)/864e5) + " д";
 }
 function renderExams(){
-  const {today, parse, next} = examInfo();
+  fillSession(EXAMS, $("exams"));
+  $("credits").innerHTML = CREDITS.length ? "" : SHRUG;
+  if (CREDITS.length) fillSession(CREDITS, $("credits"));
+}
+function fillSession(LIST, box){
+  const {today, parse} = examInfo(), next = LIST.find(e => parse(e.date) >= today);
   const fd = d => parse(d).toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
-  $("exams").innerHTML = EXAMS.map((e,n) => {
+  box.innerHTML = LIST.map((e,n) => {
     const d = parse(e.date), left = Math.round((d-today)/864e5);
     const [num, month] = fd(e.date).split(" ");
     const when = left<0 ? "Прошёл" : left===0 ? "Сегодня" : left===1 ? "Завтра" : "Осталось дней: "+left;
@@ -549,10 +614,10 @@ function renderExams(){
         <div>
           <span class="tleft">${when}</span>
           <div class="name">${e.s}</div>
-          <div class="meta"><span>${e.time?"Начало в "+e.time:"Время не указано"}</span><span>${e.r}</span><span>${e.t}</span></div>
+          <div class="meta"><span>${e.time?"Начало в "+e.time:"Время не указано"}</span>${e.r?`<span>${e.r}</span>`:""}${e.t?`<span>${e.t}</span>`:""}</div>
         </div>
       </div>
-      <div class="cons"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg><span><b>Консультация:</b> ${fd(e.c.date)} в ${e.c.time}, ${e.c.r}</span></div>
+      ${e.c?`<div class="cons"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg><span><b>Консультация:</b> ${fd(e.c.date)}${e.c.time?" в "+e.c.time:""}${e.c.r?", "+e.c.r:""}</span></div>`:""}
     </div>`;
   }).join("");
 }
@@ -580,15 +645,39 @@ function tick(force){
   const key = now.getDate()*1440 + curMin();
   if (!force && key === lastKey) return;
   lastKey = key;
-  renderHero(); renderWeeks(); renderDays(); renderList(null); renderSessBadge();
+  renderHero(); renderWeeks(); renderDays(); renderList(null); renderSessBadge(); renderAlerts();
   if (!$("session").hidden) renderExams();
+}
+/* ---------- Данные от бота (data.json) ---------- */
+async function loadData(){
+  try{
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch("data.json?t="+Date.now(), {cache:"no-store", signal:ctl.signal});
+    clearTimeout(to);
+    if (!r.ok) return;
+    const d = await r.json();
+    if (Array.isArray(d.lessons) && d.lessons.length) LESSONS = d.lessons;
+    if (Array.isArray(d.exams) && d.exams.length) EXAMS = d.exams;
+    if (Array.isArray(d.credits)) CREDITS = d.credits;
+    if (Array.isArray(d.notes)) NOTES = d.notes;
+    if (d.semester_start) SEMESTER_START = d.semester_start;
+    if (d.updated){
+      const u = new Date(d.updated);
+      $("upd").textContent = "обновлено " + u.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}) + ", " + d.updated.slice(11,16);
+    }
+    week = CUR = weekOfDate(getRef());
+    tick(true); renderList(null);
+  }catch(e){}
 }
 $("title").textContent = GROUP;
 setHue();
 tick(true);
 setInterval(tick, 15000);
+loadData();
+setInterval(loadData, 10*60*1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 window.addEventListener("pageshow", () => tick());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadData(); });
 
 // После заставки красиво «выезжает» контент
 setTimeout(() => { document.body.classList.add("go"); renderList("fade"); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 2250);
