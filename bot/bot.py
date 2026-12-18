@@ -259,14 +259,21 @@ def push(title, text):
     """Пуш-уведомление всем, кто включил их в приложении (OneSignal). Без ключей ничего не делает."""
     app, key = os.environ.get("ONESIGNAL_APP_ID", "").strip(), os.environ.get("ONESIGNAL_KEY", "").strip()
     if not app or not key: return
-    body = json.dumps({"app_id": app, "target_channel": "push", "included_segments": ["Subscribed Users"],
-                       "headings": {"en": title, "ru": title}, "contents": {"en": text, "ru": text}, "url": SITE}).encode()
-    req = urllib.request.Request("https://api.onesignal.com/notifications?c=push", data=body,
-                                 headers={"Authorization": "Key " + key, "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r: print("push:", r.status)
-    except Exception as e:
-        print("push failed:", e, file=sys.stderr)
+    for segment in ("Total Subscriptions", "Subscribed Users"):  # в разных версиях OneSignal сегмент назван по-разному
+        body = json.dumps({"app_id": app, "target_channel": "push", "included_segments": [segment],
+                           "headings": {"en": title, "ru": title}, "contents": {"en": text, "ru": text}, "url": SITE}).encode()
+        req = urllib.request.Request("https://api.onesignal.com/notifications?c=push", data=body,
+                                     headers={"Authorization": "Key " + key, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r: raw = r.read().decode("utf-8", "replace"); code = r.status
+        except urllib.error.HTTPError as e:
+            raw, code = e.read().decode("utf-8", "replace"), e.code
+        except Exception as e:
+            print("push failed:", e, file=sys.stderr); return
+        print(f"push [{segment}]: {code} {raw[:300]}")
+        try: ok = bool(json.loads(raw).get("id")) and not json.loads(raw).get("errors")
+        except ValueError: ok = False
+        if ok: return
 
 def load(path, default):
     try:
