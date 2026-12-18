@@ -12,6 +12,9 @@ WD = {"пн":1,"вт":2,"ср":3,"чт":4,"пт":5,"сб":6,"вс":7}
 WD_FULL = {"понедельник":1,"вторник":2,"среда":3,"среду":3,"четверг":4,"пятница":5,"пятницу":5,"суббота":6,"субботу":6,"воскресенье":7}
 ALIASES = {"физра":"Физическая культура","физкультура":"Физическая культура","физо":"Физическая культура"}
 TYPES = {"net":"нет пары","kr":"КР","test":"тест"}
+SITE = "https://lenchrek-ops.github.io/raspisnaiye/"
+PUSH_TITLE = {"net":"🚫 Пары не будет","kr":"📝 Контрольная","test":"✅ Тест"}
+OUTBOX = []   # что надо разослать пушем после обработки сообщений
 
 HELP = """Команды (писать в группе):
 
@@ -152,6 +155,7 @@ def cmd_note(kind, args, data, today):
     notes.sort(key=lambda n: (n["date"], n["id"]))
     what = subject or "весь день"
     if not added: return "Такая запись уже есть."
+    OUTBOX.append((PUSH_TITLE[kind], ", ".join(fmt_d(x) for x in added[:3]) + (f" и ещё {len(added)-3}" if len(added) > 3 else "") + " · " + what))
     days = ", ".join(fmt_d(x) for x in added[:8]) + (f" и ещё {len(added)-8}" if len(added) > 8 else "")
     return f"✅ Записал: {TYPES[kind]} · {what}\n{days}"
 
@@ -238,8 +242,10 @@ def handle(text, uid, data, today, allowed):
     if cmd in TYPES: return cmd_note(cmd, body, data, today)
     if cmd == "list": return cmd_list(data, today)
     if cmd == "del": return cmd_del(body, data)
-    if cmd == "raspisanie": return cmd_sched(body, data, today)
-    return cmd_exams(cmd if cmd == "credits" else "exams", "/" + cmd, body, data, today)
+    reply = cmd_sched(body, data, today) if cmd == "raspisanie" else cmd_exams(cmd, "/" + cmd, body, data, today)
+    if reply.startswith("✅"):
+        OUTBOX.append(("🗓 Расписание обновлено", {"raspisanie":"Новые пары в расписании","exams":"Обновлено расписание экзаменов","credits":"Обновлено расписание зачётов"}[cmd]))
+    return reply
 
 # ---------- Telegram ----------
 def api(method, **params):
@@ -248,6 +254,19 @@ def api(method, **params):
                                  data=urllib.parse.urlencode(params).encode())
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)["result"]
+
+def push(title, text):
+    """Пуш-уведомление всем, кто включил их в приложении (OneSignal). Без ключей ничего не делает."""
+    app, key = os.environ.get("ONESIGNAL_APP_ID", "").strip(), os.environ.get("ONESIGNAL_KEY", "").strip()
+    if not app or not key: return
+    body = json.dumps({"app_id": app, "target_channel": "push", "included_segments": ["Subscribed Users"],
+                       "headings": {"en": title, "ru": title}, "contents": {"en": text, "ru": text}, "url": SITE}).encode()
+    req = urllib.request.Request("https://api.onesignal.com/notifications?c=push", data=body,
+                                 headers={"Authorization": "Key " + key, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r: print("push:", r.status)
+    except Exception as e:
+        print("push failed:", e, file=sys.stderr)
 
 def load(path, default):
     try:
@@ -278,6 +297,7 @@ def main():
         if reply:
             try: api("sendMessage", chat_id=msg["chat"]["id"], text=reply, reply_to_message_id=msg["message_id"])
             except Exception as e: print("send failed:", e, file=sys.stderr)
+    for title, text in OUTBOX[:5]: push(title, text)
     # старые записи (старше 14 дней) убираем
     old = (today - timedelta(days=14)).isoformat()
     data["notes"] = [n for n in data.get("notes", []) if n["date"] >= old]

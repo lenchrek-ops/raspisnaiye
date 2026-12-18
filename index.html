@@ -258,6 +258,9 @@ h2{margin:0;font-family:'Unbounded','Onest',sans-serif;font-size:17px;font-weigh
 .note{display:flex;gap:8px;align-items:center;border-radius:16px;padding:10px 14px;background:var(--card);border:1px solid var(--line);font-size:14px;margin-bottom:11px}
 .note.kr{background:hsl(32 100% 55%/.10);border-color:hsl(32 95% 55%/.5)}.note.test{background:hsl(150 70% 45%/.09);border-color:hsl(150 70% 45%/.5)}
 .upd{text-align:center;font-size:11px;color:var(--muted);opacity:.6;margin-top:-2px}
+.notify{display:block;margin:14px auto 0;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;border-radius:99px;padding:9px 16px;cursor:pointer}
+.notify:disabled{opacity:.65;cursor:default}
+.notify.hint{border-style:dashed;max-width:300px;border-radius:16px;text-align:center;line-height:1.35}
 </style>
 </head>
 <body>
@@ -316,6 +319,7 @@ h2{margin:0;font-family:'Unbounded','Onest',sans-serif;font-size:17px;font-weigh
   <div class="list" id="list"></div>
   <div class="love">fedaruk1love</div>
   <div class="upd" id="upd"></div>
+  <button class="notify" id="notify" hidden></button>
 </main>
 
 <section class="app view" id="session" hidden>
@@ -372,6 +376,7 @@ let EXAMS = [
   {s:"Механика материалов",date:"2027-01-18",time:"",r:"ауд. 19, корпус 1",t:"ст. пр. Хвасько В. М.",c:{date:"2027-01-16",time:"13:55",r:"ауд. 19, корпус 1"}},
   {s:"Философия",date:"2027-01-22",time:"",r:"ауд. 449, корпус 1",t:"доц. Мушинский Н. И.",c:{date:"2027-01-21",time:"13:55",r:"ауд. 449, корпус 1"}},
 ];
+const ONESIGNAL_APP_ID = "";   // вставьте сюда App ID из OneSignal, чтобы заработали уведомления
 let CREDITS = [], NOTES = [];   // приходят из data.json (его ведёт бот из Telegram)
 /* ====================================== */
 const DAYS = ["","Пн","Вт","Ср","Чт","Пт","Сб"];
@@ -681,6 +686,41 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) load
 
 // После заставки красиво «выезжает» контент
 setTimeout(() => { document.body.classList.add("go"); renderList("fade"); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 2250);
+</script>
+<script>
+/* ---------- Пуш-уведомления (OneSignal) ---------- */
+if (ONESIGNAL_APP_ID) {
+  const BASE = location.pathname.replace(/[^/]*$/, "");
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  const sdk = document.createElement("script");
+  sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sdk.defer = true;
+  document.head.appendChild(sdk);
+  OneSignalDeferred.push(async OneSignal => {
+    await OneSignal.init({
+      appId: ONESIGNAL_APP_ID,
+      serviceWorkerPath: BASE + "push/onesignal/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: BASE + "push/onesignal/" },
+      notifyButton: { enable: false },
+      allowLocalhostAsSecureOrigin: true
+    });
+    const btn = document.getElementById("notify");
+    btn.hidden = false;
+    if (!OneSignal.Notifications.isPushSupported()) {
+      btn.className = "notify hint"; btn.disabled = true;
+      btn.textContent = "🔔 Уведомления: на iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда";
+      return;
+    }
+    const refresh = () => {
+      const on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn;
+      btn.disabled = on;
+      btn.textContent = on ? "🔔 Уведомления включены ✓" : (Notification.permission === "denied" ? "🔔 Уведомления запрещены в настройках браузера" : "🔔 Включить уведомления");
+    };
+    refresh();
+    OneSignal.Notifications.addEventListener("permissionChange", refresh);
+    OneSignal.User.PushSubscription.addEventListener("change", refresh);
+    btn.onclick = async () => { await OneSignal.Notifications.requestPermission(); refresh(); };
+  });
+}
 </script>
 <script>
 // Мягкий «пузырик» при нажатии на кнопки
