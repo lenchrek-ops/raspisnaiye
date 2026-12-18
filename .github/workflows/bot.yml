@@ -1,0 +1,27 @@
+name: Расписание из Telegram
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: schedule-bot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Прочитать новые сообщения
+        run: python3 bot/bot.py
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ALLOWED_IDS: ${{ secrets.ALLOWED_IDS }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+      - name: Сохранить изменения
+        run: |
+          git config user.name "schedule-bot"
+          git config user.email "schedule-bot@users.noreply.github.com"
+          git add data.json bot/state.json
+          git diff --cached --quiet || (git commit -m "Обновление из Telegram" && git push)
