@@ -11,8 +11,14 @@
    "type": "kr",
    "date": "2026-12-22",
    "subject": "Математика"
+  },
+  {
+   "id": 10,
+   "type": "test",
+   "date": "2026-12-23",
+   "subject": null
   }
  ],
- "updated": "2026-12-19T09:43",
- "next_id": 9
+ "updated": "2026-12-20T22:36",
+ "next_id": 10
 }
